@@ -8,8 +8,12 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.Arrays;
+import java.util.List;
+
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -134,5 +138,25 @@ class BookingSystemTest {
         assertThatThrownBy(() -> bookingSystem.bookRoom(ROOM_ID, FUTURE_START, FUTURE_END))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Rummet existerar inte");
+    }
+
+    @Test
+    void shouldReturnAvailableRooms() {
+        // Given
+        Room room1 = mock(Room.class);
+        Room room2 = mock(Room.class);
+        Room room3 = mock(Room.class);
+
+        when(room1.isAvailable(FUTURE_START, FUTURE_END)).thenReturn(true);
+        when(room2.isAvailable(FUTURE_START, FUTURE_END)).thenReturn(false);
+        when(room3.isAvailable(FUTURE_START, FUTURE_END)).thenReturn(true);
+
+        when(roomRepository.findAll()).thenReturn(Arrays.asList(room1, room2, room3));
+
+        // When
+        List<Room> availableRooms = bookingSystem.getAvailableRooms(FUTURE_START, FUTURE_END);
+
+        // Then
+        assertThat(availableRooms).hasSize(2).containsExactly(room1, room3);
     }
 }
