@@ -82,4 +82,13 @@ class BookingSystemTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Bokning kräver giltiga start- och sluttider samt rum-id");
     }
+
+    @ParameterizedTest
+    @NullSource
+    void shouldThrowExceptionWhenStartTimeIsNull(LocalDateTime startTime) {
+        // When/Then
+        assertThatThrownBy(() -> bookingSystem.bookRoom(ROOM_ID, startTime, FUTURE_END))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Bokning kräver giltiga start- och sluttider samt rum-id");
+    }
 }
