@@ -159,4 +159,18 @@ class BookingSystemTest {
         // Then
         assertThat(availableRooms).hasSize(2).containsExactly(room1, room3);
     }
+
+    @Test
+    void shouldReturnEmptyListWhenNoRoomsAvailable() {
+        // Given
+        Room room1 = mock(Room.class);
+        when(room1.isAvailable(FUTURE_START, FUTURE_END)).thenReturn(false);
+        when(roomRepository.findAll()).thenReturn(Arrays.asList(room1));
+
+        // When
+        List<Room> availableRooms = bookingSystem.getAvailableRooms(FUTURE_START, FUTURE_END);
+
+        // Then
+        assertThat(availableRooms).isEmpty();
+    }
 }
