@@ -1,4 +1,57 @@
-import static org.junit.jupiter.api.Assertions.*;
+package com.example;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
 class BookingSystemTest {
-  
+
+    @Mock
+    TimeProvider timeProvider;
+
+    @Mock
+    RoomRepository roomRepository;
+
+    @Mock
+    NotificationService notificationService;
+
+    @Mock
+    Room room;
+
+    BookingSystem bookingSystem;
+
+    private static final String ROOM_ID = "room-1";
+    private static final LocalDateTime NOW = LocalDateTime.of(2026, 2, 1, 10, 0);
+    private static final LocalDateTime FUTURE_START = LocalDateTime.of(2026, 2, 2, 10, 0);
+    private static final LocalDateTime FUTURE_END = LocalDateTime.of(2026, 2, 2, 12, 0);
+
+    @BeforeEach
+    void setUp() {
+        bookingSystem = new BookingSystem(timeProvider, roomRepository, notificationService);
+    }
+
+    @Test
+    void shouldBookRoomWhenRoomIsAvailable() {
+        // Given
+        when(timeProvider.getCurrentTime()).thenReturn(NOW);
+        when(roomRepository.findById(ROOM_ID)).thenReturn(Optional.of(room));
+        when(room.isAvailable(FUTURE_START, FUTURE_END)).thenReturn(true);
+
+        // When
+        boolean result = bookingSystem.bookRoom(ROOM_ID, FUTURE_START, FUTURE_END);
+
+        // Then
+        assertThat(result).isTrue();
+        verify(room).addBooking(any(Booking.class));
+        verify(roomRepository).save(room);
+    }
 }
