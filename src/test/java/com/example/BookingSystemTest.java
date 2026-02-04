@@ -123,4 +123,16 @@ class BookingSystemTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Sluttid måste vara efter starttid");
     }
+
+    @Test
+    void shouldThrowExceptionWhenRoomDoesNotExist() {
+        // Given
+        when(timeProvider.getCurrentTime()).thenReturn(NOW);
+        when(roomRepository.findById(ROOM_ID)).thenReturn(Optional.empty());
+
+        // When/Then
+        assertThatThrownBy(() -> bookingSystem.bookRoom(ROOM_ID, FUTURE_START, FUTURE_END))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Rummet existerar inte");
+    }
 }
