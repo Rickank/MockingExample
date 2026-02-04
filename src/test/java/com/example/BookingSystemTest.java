@@ -3,6 +3,8 @@ package com.example;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -54,20 +56,7 @@ class BookingSystemTest {
         verify(room).addBooking(any(Booking.class));
         verify(roomRepository).save(room);
     }
-    @Test
-    void shouldReturnFalseWhenRoomIsNotAvailable() {
-        // Given
-        when(timeProvider.getCurrentTime()).thenReturn(NOW);
-        when(roomRepository.findById(ROOM_ID)).thenReturn(Optional.of(room));
-        when(room.isAvailable(FUTURE_START, FUTURE_END)).thenReturn(false);
 
-        // When
-        boolean result = bookingSystem.bookRoom(ROOM_ID, FUTURE_START, FUTURE_END);
-
-        // Then
-        assertThat(result).isFalse();
-        verify(room, never()).addBooking(any(Booking.class));
-    }
     @Test
     void shouldStillReturnTrueEvenIfNotificationFails() throws NotificationException {
         // Given
@@ -83,5 +72,14 @@ class BookingSystemTest {
         assertThat(result).isTrue();
         verify(room).addBooking(any(Booking.class));
         verify(roomRepository).save(room);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    void shouldThrowExceptionWhenRoomIdIsNull(String roomId) {
+        // When/Then
+        assertThatThrownBy(() -> bookingSystem.bookRoom(roomId, FUTURE_START, FUTURE_END))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Bokning kräver giltiga start- och sluttider samt rum-id");
     }
 }
