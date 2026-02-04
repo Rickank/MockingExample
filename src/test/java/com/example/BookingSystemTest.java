@@ -68,4 +68,20 @@ class BookingSystemTest {
         assertThat(result).isFalse();
         verify(room, never()).addBooking(any(Booking.class));
     }
+    @Test
+    void shouldStillReturnTrueEvenIfNotificationFails() throws NotificationException {
+        // Given
+        when(timeProvider.getCurrentTime()).thenReturn(NOW);
+        when(roomRepository.findById(ROOM_ID)).thenReturn(Optional.of(room));
+        when(room.isAvailable(FUTURE_START, FUTURE_END)).thenReturn(true);
+        doThrow(new NotificationException("Failed")).when(notificationService).sendBookingConfirmation(any(Booking.class));
+
+        // When
+        boolean result = bookingSystem.bookRoom(ROOM_ID, FUTURE_START, FUTURE_END);
+
+        // Then
+        assertThat(result).isTrue();
+        verify(room).addBooking(any(Booking.class));
+        verify(roomRepository).save(room);
+    }
 }
