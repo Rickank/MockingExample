@@ -100,4 +100,16 @@ class BookingSystemTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Bokning kräver giltiga start- och sluttider samt rum-id");
     }
+
+    @Test
+    void shouldThrowExceptionWhenStartTimeBeforeCurrentTime() {
+        // Given
+        when(timeProvider.getCurrentTime()).thenReturn(NOW);
+        LocalDateTime pastTime = NOW.minusDays(1);
+
+        // When/Then
+        assertThatThrownBy(() -> bookingSystem.bookRoom(ROOM_ID, pastTime, FUTURE_END))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Kan inte boka tid i dåtid");
+    }
 }
