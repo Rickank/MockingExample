@@ -173,4 +173,13 @@ class BookingSystemTest {
         // Then
         assertThat(availableRooms).isEmpty();
     }
+
+    @ParameterizedTest
+    @NullSource
+    void shouldThrowExceptionWhenStartTimeIsNullInGetAvailableRooms(LocalDateTime startTime) {
+        // When/Then
+        assertThatThrownBy(() -> bookingSystem.getAvailableRooms(startTime, FUTURE_END))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Måste ange både start- och sluttid");
+    }
 }
