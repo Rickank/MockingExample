@@ -262,4 +262,25 @@ class BookingSystemTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Kan inte avboka påbörjad eller avslutad bokning");
     }
+
+    @Test
+    void shouldStillReturnTrueEvenIfCancellationNotificationFails() throws NotificationException {
+        // Given
+        String bookingId = "booking-1";
+        Booking booking = new Booking(bookingId, ROOM_ID, FUTURE_START, FUTURE_END);
+
+        when(timeProvider.getCurrentTime()).thenReturn(NOW);
+        when(roomRepository.findAll()).thenReturn(Arrays.asList(room));
+        when(room.hasBooking(bookingId)).thenReturn(true);
+        when(room.getBooking(bookingId)).thenReturn(booking);
+        doThrow(new NotificationException("Failed")).when(notificationService).sendCancellationConfirmation(any(Booking.class));
+
+        // When
+        boolean result = bookingSystem.cancelBooking(bookingId);
+
+        // Then
+        assertThat(result).isTrue();
+        verify(room).removeBooking(bookingId);
+        verify(roomRepository).save(room);
+    }
 }
