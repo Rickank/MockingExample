@@ -219,4 +219,47 @@ class BookingSystemTest {
         verify(room).removeBooking(bookingId);
         verify(roomRepository).save(room);
     }
+
+    @Test
+    void shouldReturnFalseWhenBookingDoesNotExist() {
+        // Given
+        String bookingId = "non-existent-booking";
+        when(roomRepository.findAll()).thenReturn(Arrays.asList(room));
+        when(room.hasBooking(bookingId)).thenReturn(false);
+
+        // When
+        boolean result = bookingSystem.cancelBooking(bookingId);
+
+        // Then
+        assertThat(result).isFalse();
+        verify(room, never()).removeBooking(anyString());
+        verify(roomRepository, never()).save(any(Room.class));
+    }
+
+    @ParameterizedTest
+    @NullSource
+    void shouldThrowExceptionWhenBookingIdIsNull(String bookingId) {
+        // When/Then
+        assertThatThrownBy(() -> bookingSystem.cancelBooking(bookingId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Boknings-id kan inte vara null");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenCancellingStartedBooking() {
+        // Given
+        String bookingId = "booking-1";
+        LocalDateTime pastStart = NOW.minusHours(1);
+        Booking booking = new Booking(bookingId, ROOM_ID, pastStart, FUTURE_END);
+
+        when(timeProvider.getCurrentTime()).thenReturn(NOW);
+        when(roomRepository.findAll()).thenReturn(Arrays.asList(room));
+        when(room.hasBooking(bookingId)).thenReturn(true);
+        when(room.getBooking(bookingId)).thenReturn(booking);
+
+        // When/Then
+        assertThatThrownBy(() -> bookingSystem.cancelBooking(bookingId))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Kan inte avboka påbörjad eller avslutad bokning");
+    }
 }
