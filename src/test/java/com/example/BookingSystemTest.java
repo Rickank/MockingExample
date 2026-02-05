@@ -182,4 +182,21 @@ class BookingSystemTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Måste ange både start- och sluttid");
     }
+
+    @ParameterizedTest
+    @NullSource
+    void shouldThrowExceptionWhenEndTimeIsNullInGetAvailableRooms(LocalDateTime endTime) {
+        // When/Then
+        assertThatThrownBy(() -> bookingSystem.getAvailableRooms(FUTURE_START, endTime))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Måste ange både start- och sluttid");
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEndTimeBeforeStartTimeInGetAvailableRooms() {
+        // When/Then
+        assertThatThrownBy(() -> bookingSystem.getAvailableRooms(FUTURE_END, FUTURE_START))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Sluttid måste vara efter starttid");
+    }
 }
