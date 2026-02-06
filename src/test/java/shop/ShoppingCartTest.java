@@ -15,6 +15,12 @@ class ShoppingCartTest {
     }
 
     @Test
+    void shouldReturnTrueWhenCartIsEmpty() {
+        // When/Then
+        assertThat(cart.isEmpty()).isTrue();
+    }
+
+    @Test
     void shouldAddSingleProductWithQuantityToEmptyCart() {
         // Given
         String productName = "Apple";
