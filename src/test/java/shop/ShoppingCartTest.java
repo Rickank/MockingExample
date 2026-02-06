@@ -67,4 +67,24 @@ class ShoppingCartTest {
         assertThat(cart.getTotalItems()).isEqualTo(3);
         assertThat(cart.isEmpty()).isFalse();
     }
+
+    @Test
+    void shouldCalculateTotalPrice() {
+        // Given
+        String appleProduct = "Apple";
+        String bananaProduct = "Banana";
+        double applePrice = 10.0;
+        double bananaPrice = 5.0;
+        int appleQuantity = 2;
+        int bananaQuantity = 3;
+
+        cart.addItem(appleProduct, applePrice, appleQuantity);
+        cart.addItem(bananaProduct, bananaPrice, bananaQuantity);
+
+        // When
+        double total = cart.calculateTotal();
+
+        // Then
+        assertThat(total).isEqualTo(35.0);
+    }
 }

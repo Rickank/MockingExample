@@ -26,6 +26,16 @@ public class ShoppingCart {
                 .sum();
     }
 
+    public void removeItem(String productName) {
+        items.remove(productName);
+    }
+
+    public double calculateTotal() {
+        return items.values().stream()
+                .mapToDouble(item -> item.getPrice() * item.getQuantity())
+                .sum();
+    }
+
     private static class CartItem {
         private final String productName;
         private final double price;
@@ -44,9 +54,9 @@ public class ShoppingCart {
         public void addQuantity(int amount) {
             this.quantity += amount;
         }
-    }
 
-    public void removeItem(String productName) {
-        items.remove(productName);
+        public double getPrice() {
+            return price;
+        }
     }
 }
