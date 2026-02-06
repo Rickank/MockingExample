@@ -7,7 +7,9 @@ public class ShoppingCart {
     private final Map<String, CartItem> items = new HashMap<>();
 
     public void addItem(String productName, double price, int quantity) {
-        items.put(productName, new CartItem(productName, price, quantity));
+        CartItem item = items.getOrDefault(productName, new CartItem(productName, price, 0));
+        item.addQuantity(quantity);
+        items.put(productName, item);
     }
 
     public boolean isEmpty() {
@@ -37,6 +39,10 @@ public class ShoppingCart {
 
         public int getQuantity() {
             return quantity;
+        }
+
+        public void addQuantity(int amount) {
+            this.quantity += amount;
         }
     }
 }

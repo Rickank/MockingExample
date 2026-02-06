@@ -35,4 +35,19 @@ class ShoppingCartTest {
         assertThat(cart.getNumberOfDifferentProducts()).isEqualTo(1);
         assertThat(cart.getTotalItems()).isEqualTo(2);
     }
+
+    @Test
+    void shouldAddSameProductTwiceAndIncreaseQuantity() {
+        // Given
+        String productName = "Apple";
+        double productPrice = 10.0;
+
+        // When
+        cart.addItem(productName, productPrice, 2);
+        cart.addItem(productName, productPrice, 3);
+
+        // Then
+        assertThat(cart.getNumberOfDifferentProducts()).isEqualTo(1);
+        assertThat(cart.getTotalItems()).isEqualTo(5);
+    }
 }
