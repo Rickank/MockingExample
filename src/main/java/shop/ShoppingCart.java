@@ -45,4 +45,8 @@ public class ShoppingCart {
             this.quantity += amount;
         }
     }
+
+    public void removeItem(String productName) {
+        items.remove(productName);
+    }
 }

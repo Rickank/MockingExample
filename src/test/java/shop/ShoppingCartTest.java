@@ -50,4 +50,21 @@ class ShoppingCartTest {
         assertThat(cart.getNumberOfDifferentProducts()).isEqualTo(1);
         assertThat(cart.getTotalItems()).isEqualTo(5);
     }
+
+    @Test
+    void shouldRemoveItemFromCart() {
+        // Given
+        String appleProduct = "Apple";
+        String bananaProduct = "Banana";
+        cart.addItem(appleProduct, 10.0, 2);
+        cart.addItem(bananaProduct, 5.0, 3);
+
+        // When
+        cart.removeItem(appleProduct);
+
+        // Then
+        assertThat(cart.getNumberOfDifferentProducts()).isEqualTo(1);
+        assertThat(cart.getTotalItems()).isEqualTo(3);
+        assertThat(cart.isEmpty()).isFalse();
+    }
 }
