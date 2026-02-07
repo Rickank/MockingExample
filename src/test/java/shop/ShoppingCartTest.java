@@ -87,4 +87,20 @@ class ShoppingCartTest {
         // Then
         assertThat(total).isEqualTo(35.0);
     }
+
+    @Test
+    void shouldApplyPercentageDiscountToTotal() {
+        // Given
+        ShoppingCart cart = new ShoppingCart();
+        cart.addItem("Apple", 10.0, 2);    // 20.0
+        cart.addItem("Banana", 5.0, 3);    // 15.0
+        // Total = 35.0
+
+        // When
+        cart.applyDiscount(0.10);  // 10% rabatt
+        double total = cart.calculateTotal();
+
+        // Then
+        assertThat(total).isEqualTo(31.5);  // 35.0 - 3.5 = 31.5
+    }
 }
