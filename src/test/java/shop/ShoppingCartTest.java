@@ -103,4 +103,34 @@ class ShoppingCartTest {
         // Then
         assertThat(total).isEqualTo(31.5);  // 35.0 - 3.5 = 31.5
     }
+
+    @Test
+    void shouldUpdateQuantityOfExistingProduct() {
+        // Given
+        ShoppingCart cart = new ShoppingCart();
+        cart.addItem("Apple", 10.0, 2);
+
+        // When
+        cart.updateQuantity("Apple", 5);
+
+        // Then
+        assertThat(cart.getTotalItems()).isEqualTo(5);
+        assertThat(cart.calculateTotal()).isEqualTo(50.0);  // 5 × 10.0
+    }
+
+    @Test
+    void shouldRemoveProductWhenQuantityUpdatedToZero() {
+        // Given
+        ShoppingCart cart = new ShoppingCart();
+        cart.addItem("Apple", 10.0, 3);
+        assertThat(cart.getNumberOfDifferentProducts()).isEqualTo(1);
+
+        // When
+        cart.updateQuantity("Apple", 0);
+
+        // Then
+        assertThat(cart.isEmpty()).isTrue();
+        assertThat(cart.getNumberOfDifferentProducts()).isEqualTo(0);
+        assertThat(cart.calculateTotal()).isEqualTo(0.0);
+    }
 }

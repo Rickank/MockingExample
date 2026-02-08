@@ -42,6 +42,17 @@ public class ShoppingCart {
         this.discount = discountPercentage;
     }
 
+    public void updateQuantity(String productName, int newQuantity) {
+        if (newQuantity <= 0) {
+            items.remove(productName);
+        } else {
+            CartItem item = items.get(productName);
+            if (item != null) {
+                item.quantity = newQuantity;
+            }
+        }
+    }
+
     private static class CartItem {
         private final String productName;
         private final double price;
