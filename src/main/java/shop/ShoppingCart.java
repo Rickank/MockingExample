@@ -8,6 +8,9 @@ public class ShoppingCart {
     private double discount = 0.0;
 
     public void addItem(String productName, double price, int quantity) {
+        if (quantity <= 0) {
+            return;
+        }
         CartItem item = items.getOrDefault(productName, new CartItem(productName, price, 0));
         item.addQuantity(quantity);
         items.put(productName, item);

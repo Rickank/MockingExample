@@ -133,4 +133,30 @@ class ShoppingCartTest {
         assertThat(cart.getNumberOfDifferentProducts()).isEqualTo(0);
         assertThat(cart.calculateTotal()).isEqualTo(0.0);
     }
+
+    @Test
+    void shouldNotAddItemWithNegativeQuantity() {
+        // Given
+        ShoppingCart cart = new ShoppingCart();
+
+        // When
+        cart.addItem("Apple", 10.0, -5);
+
+        // Then
+        assertThat(cart.isEmpty()).isTrue();
+        assertThat(cart.getTotalItems()).isEqualTo(0);
+    }
+
+    @Test
+    void shouldNotAddItemWithZeroQuantity() {
+        // Given
+        ShoppingCart cart = new ShoppingCart();
+
+        // When
+        cart.addItem("Apple", 10.0, 0);
+
+        // Then
+        assertThat(cart.isEmpty()).isTrue();
+        assertThat(cart.getNumberOfDifferentProducts()).isEqualTo(0);
+    }
 }
